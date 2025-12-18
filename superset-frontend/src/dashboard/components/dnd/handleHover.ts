@@ -17,13 +17,27 @@
  * under the License.
  */
 import { throttle } from 'lodash';
+import { DropTargetMonitor } from 'react-dnd';
 import { DASHBOARD_ROOT_TYPE } from 'src/dashboard/util/componentTypes';
 import getDropPosition from 'src/dashboard/util/getDropPosition';
 import handleScroll from './handleScroll';
 
 const HOVER_THROTTLE_MS = 100;
 
-function handleHover(props, monitor, Component) {
+interface DragDropComponent {
+  mounted: boolean;
+  props: {
+    component?: { type: string };
+    onHover?: () => void;
+  };
+  setState: (fn: () => { dropIndicator: unknown }) => void;
+}
+
+function handleHover(
+  props: unknown,
+  monitor: DropTargetMonitor,
+  Component: DragDropComponent,
+): void {
   // this may happen due to throttling
   if (!Component.mounted) return;
 
@@ -40,7 +54,7 @@ function handleHover(props, monitor, Component) {
     return;
   }
 
-  Component?.props?.onHover();
+  Component?.props?.onHover?.();
 
   Component.setState(() => ({
     dropIndicator: dropPosition,
